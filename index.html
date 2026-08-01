@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Adverbs of Time and Place (A1)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div id="app" class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="p-8 text-center">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-4">English Quiz: Level A1</h1>
+            <p class="text-gray-600 mb-6">Tema: Adverbios de Tiempo y Lugar</p>
+            <div class="bg-blue-50 p-4 rounded-lg mb-6 text-left border-l-4 border-blue-500">
+                <p class="text-sm text-blue-800"><strong>Instrucciones:</strong> Responde las 20 preguntas. Al finalizar, podrás ver tus errores, la explicación gramatical y enviar tus resultados al profesor por WhatsApp.</p>
+            </div>
+            <input type="text" id="student-name" placeholder="Escribe tu nombre completo" class="w-full p-3 border rounded-lg mb-4 outline-none focus:ring-2 focus:ring-indigo-400">
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition">Comenzar Examen</button>
+        </div>
+
+        <!-- Pantalla de Preguntas -->
+        <div id="quiz-screen" class="hidden p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span id="progress" class="text-sm font-semibold text-gray-500">Pregunta 1 de 20</span>
+                <span id="timer" class="text-sm font-mono text-indigo-600"></span>
+            </div>
+            <div id="question-container">
+                <h2 id="question-text" class="text-xl font-semibold mb-6"></h2>
+                <div id="options-container" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="results-screen" class="hidden p-8">
+            <h2 class="text-3xl font-bold text-center mb-2">Resultados</h2>
+            <div id="score-circle" class="text-5xl font-bold text-center my-6 text-indigo-600">0/20</div>
+            
+            <div id="feedback-container" class="space-y-6 mb-8">
+                <!-- Se llenará dinámicamente -->
+            </div>
+
+            <button onclick="sendWhatsApp()" class="w-full bg-green-500 text-white font-bold py-4 rounded-lg hover:bg-green-600 transition flex items-center justify-center gap-2">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.588-5.946 0-6.556 5.332-11.888 11.888-11.888 3.176 0 6.161 1.237 8.404 3.48s3.481 5.229 3.481 8.406c0 6.555-5.332 11.89-11.888 11.89-2.015 0-3.991-.511-5.741-1.482l-6.243 1.637zm6.736-4.105l.306.18c1.55.918 3.332 1.403 5.161 1.403 5.459 0 9.897-4.438 9.897-9.896 0-2.644-1.029-5.131-2.898-7.001-1.868-1.868-4.354-2.897-6.999-2.897-5.462 0-9.898 4.435-9.898 9.896 0 1.863.522 3.674 1.51 5.22l.232.363-1.006 3.675 3.784-.992z"/></svg>
+                Enviar resultados al Profesor
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "I want to eat lunch _____. I am very hungry.", options: ["now", "yesterday", "there"], correct: 0, type: "Time", theory: "Usamos 'now' para indicar que una acción ocurre en el momento presente." },
+            { q: "Please put your bag _____, on the floor.", options: ["inside", "there", "tomorrow"], correct: 1, type: "Place", theory: "'There' se usa para referirse a un lugar alejado del hablante." },
+            { q: "It is raining. Let's go _____.", options: ["outside", "upstairs", "inside"], correct: 2, type: "Place", theory: "'Inside' indica movimiento hacia el interior de un lugar para protegerse del clima." },
+            { q: "We went to the beach _____.", options: ["yesterday", "now", "everywhere"], correct: 0, type: "Time", theory: "'Yesterday' se usa para acciones que ocurrieron en el pasado (ayer)." },
+            { q: "I will see you _____ at school.", options: ["back", "tomorrow", "inside"], correct: 1, type: "Time", theory: "'Tomorrow' indica una acción que ocurrirá en el futuro (mañana)." },
+            { q: "My bedroom is _____. You need to use the stairs.", options: ["downstairs", "upstairs", "here"], correct: 1, type: "Place", theory: "'Upstairs' se refiere al piso de arriba en una construcción." },
+            { q: "Is your house _____? Can we walk there?", options: ["nearby", "early", "away"], correct: 0, type: "Place", theory: "'Nearby' significa que algo está a corta distancia (cerca)." },
+            { q: "I usually wake up _____ in the morning.", options: ["late", "early", "now"], correct: 1, type: "Time", theory: "'Early' significa antes de la hora habitual o al inicio del día." },
+            { q: "The kids are playing _____ in the garden.", options: ["outside", "inside", "yesterday"], correct: 0, type: "Place", theory: "'Outside' se refiere al espacio exterior o al aire libre." },
+            { q: "I am busy _____. Call me another day.", options: ["today", "there", "everywhere"], correct: 0, type: "Time", theory: "'Today' se refiere al día en el que estamos actualmente." },
+            { q: "Come _____, I want to show you something.", options: ["away", "here", "then"], correct: 1, type: "Place", theory: "'Here' indica el lugar donde se encuentra el hablante." },
+            { q: "The bus is coming _____.", options: ["soon", "yesterday", "upstairs"], correct: 0, type: "Time", theory: "'Soon' se usa para decir que algo pasará en poco tiempo." },
+            { q: "I can't find my keys. I looked _____!", options: ["nowhere", "everywhere", "there"], correct: 1, type: "Place", theory: "'Everywhere' significa en todos los lugares posibles." },
+            { q: "We are going to the party _____ night.", options: ["tonight", "today", "yesterday"], correct: 0, type: "Time", theory: "'Tonight' se refiere específicamente a la noche de este día." },
+            { q: "The kitchen is _____, on the first floor.", options: ["upstairs", "downstairs", "nearby"], correct: 1, type: "Place", theory: "'Downstairs' se refiere a la planta baja o el piso inferior." },
+            { q: "She is not here. She went _____.", options: ["away", "now", "early"], correct: 0, type: "Place", theory: "'Away' indica que alguien se ha ido a otro lugar o está distante." },
+            { q: "I was very _____ for my English class.", options: ["late", "here", "everywhere"], correct: 0, type: "Time", theory: "'Late' indica que llegaste después de la hora acordada." },
+            { q: "Let's go _____ home now.", options: ["back", "soon", "tomorrow"], correct: 0, type: "Place", theory: "'Back' indica regreso al punto de origen." },
+            { q: "I finished my homework _____.", options: ["already", "nearby", "inside"], correct: 0, type: "Time", theory: "'Already' se usa para indicar que una acción se completó antes de lo esperado." },
+            { q: "They are staying _____ because it is cold.", options: ["inside", "outside", "away"], correct: 0, type: "Place", theory: "Nuevamente, 'Inside' se prefiere para resguardarse en interiores." }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = [];
+        let studentName = "";
+
+        function startQuiz() {
+            studentName = document.getElementById('student-name').value;
+            if (!studentName) {
+                alert("Por favor, ingresa tu nombre");
+                return;
+            }
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progress').innerText = `Pregunta ${currentQuestion + 1} de 20`;
+            document.getElementById('question-text').innerText = q.q;
+            
+            const optionsDiv = document.getElementById('options-container');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 border-2 border-gray-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 transition font-medium";
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(index);
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function selectOption(index) {
+            userAnswers.push(index);
+            if (index === questions[currentQuestion].correct) {
+                score++;
+            }
+            
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('results-screen').classList.remove('hidden');
+            document.getElementById('score-circle').innerText = `${score}/20`;
+            
+            const feedbackDiv = document.getElementById('feedback-container');
+            feedbackDiv.innerHTML = '<h3 class="text-xl font-bold mb-4 border-b pb-2">Revisión Detallada:</h3>';
+
+            questions.forEach((q, i) => {
+                const isCorrect = userAnswers[i] === q.correct;
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-lg border-l-4 ${isCorrect ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
+                
+                item.innerHTML = `
+                    <p class="font-bold mb-1">${i+1}. ${q.q.replace('_____', `<span class="underline">${q.options[q.correct]}</span>`)}</p>
+                    <p class="text-sm mb-2">Tu respuesta: <span class="${isCorrect ? 'text-green-600' : 'text-red-600'} font-bold">${q.options[userAnswers[i]]}</span></p>
+                    ${!isCorrect ? `<p class="text-sm text-gray-700"><strong>Corrección:</strong> La respuesta correcta era "${q.options[q.correct]}".</p>` : ''}
+                    <div class="mt-2 text-xs bg-white p-2 rounded border italic text-gray-600">
+                        <strong>Teoría (${q.type}):</strong> ${q.theory}
+                    </div>
+                `;
+                feedbackDiv.appendChild(item);
+            });
+        }
+
+        function sendWhatsApp() {
+            const phone = "+529581098287";
+            let message = `Hola Profesor, soy ${studentName}. He terminado el test de Adverbios A1.\n\n`;
+            message += `✅ Resultado: ${score}/20\n`;
+            message += `📊 Porcentaje: ${(score/20)*100}%\n\n`;
+            message += `Detalle de respuestas:\n`;
+            
+            questions.forEach((q, i) => {
+                const icon = userAnswers[i] === q.correct ? '✅' : '❌';
+                message += `${i+1}. ${icon}\n`;
+            });
+
+            const encodedMessage = encodeURIComponent(message);
+            window.open(`https://wa.me/${phone}?text=${encodedMessage}`, '_blank');
+        }
+    </script>
+</body>
+</html>
